@@ -1,0 +1,73 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Ecommerce Monitoring",
+    "timezone": "browser",
+    "panels": [
+      {
+        "title": "Events Over Time",
+        "type": "timeseries",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT toStartOfMinute(event_time) AS time, event_type, count(*) AS cnt FROM events GROUP BY time, event_type ORDER BY time",
+            "format": "time_series"
+          }
+        ]
+      },
+      {
+        "title": "Top 10 Products (Purchases)",
+        "type": "barchart",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT product_id, count(*) AS cnt FROM events WHERE event_type = 'purchase' GROUP BY product_id ORDER BY cnt DESC LIMIT 10",
+            "format": "table"
+          }
+        ]
+      },
+      {
+        "title": "Conversion Funnel",
+        "type": "stat",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT count(*) FROM events WHERE event_type='view';",
+            "format": "table"
+          },
+          {
+            "rawSql": "SELECT count(*) FROM events WHERE event_type='add_to_cart';",
+            "format": "table"
+          },
+          {
+            "rawSql": "SELECT count(*) FROM events WHERE event_type='purchase';",
+            "format": "table"
+          }
+        ]
+      },
+      {
+        "title": "Events by Region",
+        "type": "barchart",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT region, count(*) AS cnt FROM events GROUP BY region",
+            "format": "table"
+          }
+        ]
+      },
+      {
+        "title": "Events by Device",
+        "type": "barchart",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT device, count(*) AS cnt FROM events GROUP BY device",
+            "format": "table"
+          }
+        ]
+      }
+    ]
+  },
+  "overwrite": true
+}

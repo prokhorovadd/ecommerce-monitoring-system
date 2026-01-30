@@ -1,0 +1,91 @@
+{
+  "dashboard": {
+    "title": "Ecommerce Realtime Monitoring",
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "5s",
+    "panels": [
+
+      {
+        "type": "stat",
+        "title": "Revenue",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT sum(price) FROM ecommerce.events WHERE event_type='purchase' AND $__timeFilter(event_time)",
+            "format": "table"
+          }
+        ],
+        "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 }
+      },
+
+      {
+        "type": "stat",
+        "title": "Average Order Value",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT avg(price) FROM ecommerce.events WHERE event_type='purchase' AND $__timeFilter(event_time)",
+            "format": "table"
+          }
+        ],
+        "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 }
+      },
+
+      {
+        "type": "stat",
+        "title": "Conversion Rate (%)",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT round(100.0 * countIf(event_type='purchase') / countIf(event_type='view'), 2) FROM ecommerce.events WHERE $__timeFilter(event_time)",
+            "format": "table"
+          }
+        ],
+        "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 }
+      },
+
+      {
+        "type": "stat",
+        "title": "Error Rate (%)",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT round(100.0 * countIf(event_type='error') / count(), 2) FROM ecommerce.events WHERE $__timeFilter(event_time)",
+            "format": "table"
+          }
+        ],
+        "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 }
+      },
+
+      {
+        "type": "timeseries",
+        "title": "Events Over Time",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT toStartOfMinute(event_time) AS time, event_type, count(*) AS cnt FROM ecommerce.events WHERE $__timeFilter(event_time) GROUP BY time, event_type ORDER BY time",
+            "format": "time_series"
+          }
+        ],
+        "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 }
+      },
+
+      {
+        "type": "timeseries",
+        "title": "Revenue Over Time",
+        "datasource": "ClickHouse",
+        "targets": [
+          {
+            "rawSql": "SELECT toStartOfMinute(event_time) AS time, sum(price) AS revenue FROM ecommerce.events WHERE event_type='purchase' AND $__timeFilter(event_time) GROUP BY time ORDER BY time",
+            "format": "time_series"
+          }
+        ],
+        "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 }
+      }
+
+    ]
+  },
+  "overwrite": true
+}
